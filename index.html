@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISE CGPA Calculator - WEC Puducherry</title>
+    <style>
+        * {
+            margin: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            min-height: 600px;
+        }
+        .landing-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 600px;
+            padding: 60px 30px;
+            text-align: center;
+        }
+        .graduation-cap {
+            font-size: 120px;
+            margin-bottom: 30px;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        .landing-title {
+            font-size: 3em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .landing-subtitle {
+            font-size: 1.5em;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        .college-name {
+            font-size: 1.2em;
+            color: #2196F3;
+            font-weight: 600;
+            margin-bottom: 50px;
+        }
+        .get-started-btn {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 1.4em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        .get-started-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(102, 126, 234, 0.95);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .loading-overlay.active {
+            display: flex;
+        }
+        .loader {
+            width: 80px;
+            height: 80px;
+            border: 8px solid rgba(255, 255, 255, 0.3);
+            border-top: 8px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .loading-text {
+            color: white;
+            font-size: 1.5em;
+            margin-top: 30px;
+            font-weight: 600;
+        }
+        .selection-page {
+            display: none;
+            padding: 40px 30px;
+        }
+        .selection-page.active {
+            display: block;
+        }
+        .page-header {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            margin: -40px -30px 40px -30px;
+        }
+        .page-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .selection-section {
+            margin-bottom: 50px;
+        }
+        .selection-section h2 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .option-card {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 40px 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+        }
+        .option-card:hover {
+            border-color: #2196F3;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(33, 150, 243, 0.3);
+        }
+        .option-card.selected {
+            border-color: #2196F3;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            transform: scale(1.05);
+        }
+        .option-card .icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+        .grade-scale-info {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            border-left: 5px solid #2196F3;
+            margin: 40px 0;
+        }
+        .grade-scale-info h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            text-align: center;
+        }
+        .grade-scale-info ul {
+            list-style: none;
+            color: #555;
+            font-size: 1.1em;
+            line-height: 2;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .grade-scale-info li {
+            padding: 10px;
+            background: white;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+        .proceed-btn, .back-btn-selection {
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.3em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        .proceed-btn {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+        }
+        .back-btn-selection {
+            background: #6c757d;
+            color: white;
+        }
+        .proceed-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .button-container {
+            text-align: center;
+            margin-top: 40px;
+        }
+        .subject-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .subject-info {
+            flex: 1;
+            min-width: 200px;
+        }
+        .subject-code {
+            font-size: 0.9em;
+            color: #2196F3;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .subject-name {
+            font-size: 1.1em;
+            color: #333;
+            font-weight: 600;
+        }
+        .subject-credits {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        .grade-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .grade-btn {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s ease;
+            min-width: 50px;
+            text-align: center;
+        }
+        .grade-btn:hover {
+            border-color: #2196F3;
+            transform: translateY(-2px);
+        }
+        .grade-btn.selected {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page 1: Landing Page -->
+        <div id="landingPage" class="landing-page">
+            <div class="graduation-cap">🎓</div>
+            <h1 class="landing-title">ISE CGPA Calculator</h1>
+            <p class="landing-subtitle">Information Science Engineering</p>
+            <p class="college-name">Women's Engineering College, Puducherry</p>
+            <button class="get-started-btn" onclick="showSelectionPage()">Get Started →</button>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="loader"></div>
+            <p class="loading-text">Loading...</p>
+        </div>
+
+        <!-- Page 2: Year Selection Only -->
+        <div id="selectionPage" class="selection-page">
+            <div class="page-header">
+                <h1>📊 CGPA Calculator</h1>
+                <p>Select Your Study Year</p>
+            </div>
+            <div class="selection-section">
+                <h2>📚 Select Study Year</h2>
+                <div class="option-grid">
+                    <div class="option-card" onclick="selectYear(1)">
+                        <div class="icon">1️⃣</div>
+                        <div>I Year</div>
+                    </div>
+                    <div class="option-card" onclick="selectYear(2)">
+                        <div class="icon">2️⃣</div>
+                        <div>II Year</div>
+                    </div>
+                    <div class="option-card" onclick="selectYear(3)">
+                        <div class="icon">3️⃣</div>
+                        <div>III Year</div>
+                    </div>
+                    <div class="option-card" onclick="selectYear(4)">
+                        <div class="icon">4️⃣</div>
+                        <div>IV Year</div>
+                    </div>
+                </div>
+            </div>
+            <div class="grade-scale-info">
+                <h3>🎯 Grade Scale with Marks</h3>
+                <ul>
+                    <li><strong>S (90-100 marks)</strong> = 10.0 points</li>
+                    <li><strong>A (80-89 marks)</strong> = 9.0 points</li>
+                    <li><strong>B (70-79 marks)</strong> = 8.0 points</li>
+                    <li><strong>C (60-69 marks)</strong> = 7.0 points</li>
+                    <li><strong>D (50-59 marks)</strong> = 6.0 points</li>
+                    <li><strong>E (40-49 marks)</strong> = 5.0 points</li>
+                    <li><strong>F (0-39 marks)</strong> = 0.0 points</li>
+                </ul>
+            </div>
+            <div class="button-container">
+                <button class="back-btn-selection" onclick="goBackToLanding()">← Back</button>
+            </div>
+        </div>
+
+        <!-- Page 3: Semester Selection Based on Year -->
+        <div id="semesterPage" class="selection-page">
+            <div class="page-header">
+                <h1>📖 Select Semester</h1>
+                <p id="yearTitle">Choose Your Semester</p>
+            </div>
+            <div class="selection-section">
+                <h2 id="semesterTitle">Available Semesters</h2>
+                <div class="option-grid" id="semesterGrid">
+                    <!-- Semesters will be dynamically added here -->
+                </div>
+            </div>
+            <div class="button-container">
+                <button class="back-btn-selection" onclick="goBackToYearSelection()">← Back</button>
+            </div>
+        </div>
+
+        <!-- Page 4: Calculator Page -->
+        <div id="calculatorPage" class="selection-page">
+            <div class="page-header">
+                <h1>🎯 CGPA Calculator</h1>
+                <p id="calculatorSemesterTitle">Semester I</p>
+            </div>
+            <div style="padding: 20px;">
+                <div id="subjectsContainer" style="max-width: 1000px; margin: 0 auto;">
+                    <!-- Subjects will be dynamically added here -->
+                </div>
+                <div style="background: #f8f9fa; padding: 30px; border-radius: 15px; margin: 30px auto; max-width: 600px; text-align: center;">
+                    <h2 style="color: #333; margin-bottom: 20px;">Your Results</h2>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                        <div style="background: white; padding: 20px; border-radius: 10px;">
+                            <div style="font-size: 0.9em; color: #666; margin-bottom: 5px;">Total Credits</div>
+                            <div id="totalCredits" style="font-size: 2em; font-weight: bold; color: #2196F3;">0</div>
+                        </div>
+                        <div style="background: white; padding: 20px; border-radius: 10px;">
+                            <div style="font-size: 0.9em; color: #666; margin-bottom: 5px;">CGPA</div>
+                            <div id="cgpaDisplay" style="font-size: 2em; font-weight: bold; color: #4CAF50;">0.00</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="button-container">
+                    <button class="back-btn-selection" onclick="goBackToSemesterSelection()">← Back</button>
+                    <button class="proceed-btn" onclick="calculateCGPA()">Calculate CGPA</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedYear = null;
+
+        const semesterSubjects = {
+            1: [
+                { code: 'MAA101', name: 'Mathematics - I', credits: 4 },
+                { code: 'PHA101', name: 'Physics', credits: 4 },
+                { code: 'CYA101', name: 'Chemistry', credits: 4 },
+                { code: 'HSA101', name: 'English for Communication', credits: 3 },
+                { code: 'MEA101', name: 'Workshop and Manufacturing Practice', credits: 1.5 },
+                { code: 'PHA102', name: 'Physics Laboratory', credits: 1.5 },
+                { code: 'CYA102', name: 'Chemistry Laboratory', credits: 1.5 }
+            ],
+            2: [
+                { code: 'MAA102', name: 'Mathematics - II', credits: 4 },
+                { code: 'EEA101', name: 'Basic Electrical Engineering', credits: 4 },
+                { code: 'CSA101', name: 'Programming for Problem Solving', credits: 3 },
+                { code: 'MEA102', name: 'Engineering Graphics and Computer Aided Drawing', credits: 3 },
+                { code: 'EEA102', name: 'Basic Electrical Engineering Laboratory', credits: 1.5 },
+                { code: 'CSA102', name: 'Programming Laboratory', credits: 1.5 }
+            ],
+            3: [
+                { code: 'ECA133', name: 'Digital System Design', credits: 3 },
+                { code: 'ISA101', name: 'Python Programming', credits: 3 },
+                { code: 'ISA102', name: 'Data Structures', credits: 3 },
+                { code: 'ISA103', name: 'Introduction to Information Science', credits: 3 },
+                { code: 'SHA101', name: 'Biology for Engineers', credits: 2 },
+                { code: 'ISA104', name: 'Python Programming Laboratory', credits: 1.5 },
+                { code: 'ISA105', name: 'Data Structures Laboratory', credits: 1.5 },
+                { code: 'ISA106', name: 'Statistics with R Laboratory', credits: 1.5 }
+            ],
+            4: [
+                { code: 'MAA106', name: 'Mathematics for Computing', credits: 4 },
+                { code: 'ISA107', name: 'Operating Systems', credits: 3 },
+                { code: 'ISA108', name: 'Object Oriented Programming with Java', credits: 3 },
+                { code: 'ISA109', name: 'Foundations of Data Science', credits: 3 },
+                { code: 'ISA110', name: 'Design and Analysis of Algorithms', credits: 3 },
+                { code: 'ISA111', name: 'Operating Systems Laboratory with UNIX/Linux', credits: 1.5 },
+                { code: 'ISA112', name: 'Object Oriented Programming with Java Laboratory', credits: 1.5 },
+                { code: 'ISA113', name: 'Algorithms Laboratory', credits: 1.5 }
+            ],
+            5: [
+                { code: 'ISA114', name: 'Database Management System', credits: 3 },
+                { code: 'ISA115', name: 'Information Theory and Coding Techniques', credits: 4 },
+                { code: 'ISA116', name: 'Computer Networks', credits: 3 },
+                { code: 'ISA117', name: 'Machine Learning', credits: 3 },
+                { code: 'ISA2XX-PE1', name: 'Program Elective – I', credits: 3, isElective: true, type: 'program' },
+                { code: 'ISA118', name: 'Database Management System Laboratory', credits: 1.5 },
+                { code: 'ISA119', name: 'Computer Networks Laboratory', credits: 1.5 },
+                { code: 'ISA120', name: 'Machine Learning Laboratory', credits: 1.5 },
+                { code: 'ZZA3XX-OE1', name: 'Open Elective', credits: 3, isElective: true, type: 'open' }
+            ],
+            6: [
+                { code: 'ISA121', name: 'Information Security', credits: 3 },
+                { code: 'ISA122', name: 'Information Storage and Retrieval', credits: 3 },
+                { code: 'ISA123', name: 'Cloud Computing', credits: 3 },
+                { code: 'ISA124', name: 'Data Mining and Warehousing', credits: 4 },
+                { code: 'ISA2XX-PE2', name: 'Program Elective – II', credits: 3, isElective: true, type: 'program' },
+                { code: 'ISA2XX-PE3', name: 'Program Elective – III', credits: 3, isElective: true, type: 'program' },
+                { code: 'ISA125', name: 'Women and Employability', credits: 2 },
+                { code: 'ISA126', name: 'Information Retrieval Laboratory', credits: 1.5 },
+                { code: 'ISA127', name: 'Cloud Computing Laboratory', credits: 1.5 },
+                { code: 'ZZA3XX-OE2', name: 'Open Elective', credits: 3, isElective: true, type: 'open' }
+            ],
+            7: [
+                { code: 'ISA128', name: 'Artificial Intelligence', credits: 3 },
+                { code: 'ISA129', name: 'Full Stack Development', credits: 3 },
+                { code: 'HSA102', name: 'Industrial Economics and Management', credits: 3 },
+                { code: 'ISA2XX-PE4', name: 'Program Elective – IV', credits: 3, isElective: true, type: 'program' },
+                { code: 'ISA2XX-PE5', name: 'Program Elective – V', credits: 3, isElective: true, type: 'program' },
+                { code: 'ISA130', name: 'Artificial Intelligence Laboratory', credits: 1.5 },
+                { code: 'ISA131', name: 'Full Stack Development Laboratory', credits: 1.5 },
+                { code: 'ISA132', name: 'Seminar', credits: 1 },
+                { code: 'ZZA3XX-OE3', name: 'Open Elective', credits: 3, isElective: true, type: 'open' }
+            ],
+            8: [
+                { code: 'SWA3XX-1', name: 'Open Elective through SWAYAM', credits: 2, isElective: true, type: 'open' },
+                { code: 'SWA3XX-2', name: 'Open Elective through SWAYAM', credits: 2, isElective: true, type: 'open' },
+                { code: 'ISA134', name: 'Comprehensive Test', credits: 1 },
+                { code: 'ISA135', name: 'Internship', credits: 2 },
+                { code: 'ISA136', name: 'Project Work', credits: 8 }
+            ]
+        };
+
+        function showSelectionPage() {
+            const loading = document.getElementById('loadingOverlay');
+            loading.classList.add('active');
+            setTimeout(() => {
+                document.getElementById('landingPage').style.display = 'none';
+                document.getElementById('selectionPage').classList.add('active');
+                loading.classList.remove('active');
+            }, 1500);
+        }
+
+        function selectYear(yearNumber) {
+            selectedYear = yearNumber;
+            const loading = document.getElementById('loadingOverlay');
+            loading.classList.add('active');
+            setTimeout(() => {
+                document.getElementById('selectionPage').classList.remove('active');
+                showSemesterPage(yearNumber);
+                loading.classList.remove('active');
+            }, 1000);
+        }
+
+        function showSemesterPage(year) {
+            const semesterPage = document.getElementById('semesterPage');
+            const yearTitle = document.getElementById('yearTitle');
+            const semesterGrid = document.getElementById('semesterGrid');
+            
+            // Clear previous semesters
+            semesterGrid.innerHTML = '';
+            
+            // Set year title
+            const yearNames = ['I Year', 'II Year', 'III Year', 'IV Year'];
+            yearTitle.textContent = yearNames[year - 1];
+            
+            // Determine which semesters to show based on year
+            let semesters = [];
+            if (year === 1) {
+                semesters = [
+                    {num: 1, icon: '📘', name: 'Semester I'},
+                    {num: 2, icon: '📗', name: 'Semester II'}
+                ];
+            } else if (year === 2) {
+                semesters = [
+                    {num: 3, icon: '📙', name: 'Semester III'},
+                    {num: 4, icon: '📕', name: 'Semester IV'}
+                ];
+            } else if (year === 3) {
+                semesters = [
+                    {num: 5, icon: '📒', name: 'Semester V'},
+                    {num: 6, icon: '📔', name: 'Semester VI'}
+                ];
+            } else if (year === 4) {
+                semesters = [
+                    {num: 7, icon: '📓', name: 'Semester VII'},
+                    {num: 8, icon: '📖', name: 'Semester VIII'}
+                ];
+            }
+            
+            // Add semester cards
+            semesters.forEach(sem => {
+                const card = document.createElement('div');
+                card.className = 'option-card';
+                card.onclick = () => redirectSemester(sem.num);
+                card.innerHTML = `
+                    <div class="icon">${sem.icon}</div>
+                    <div>${sem.name}</div>
+                `;
+                semesterGrid.appendChild(card);
+            });
+            
+            semesterPage.classList.add('active');
+        }
+
+        function redirectSemester(semNumber) {
+            const loading = document.getElementById('loadingOverlay');
+            loading.classList.add('active');
+            setTimeout(() => {
+                document.getElementById('semesterPage').classList.remove('active');
+                showCalculatorPage(semNumber);
+                loading.classList.remove('active');
+            }, 1000);
+        }
+
+        function goBackToLanding() {
+            document.getElementById('selectionPage').classList.remove('active');
+            document.getElementById('landingPage').style.display = '';
+        }
+
+        function goBackToYearSelection() {
+            document.getElementById('semesterPage').classList.remove('active');
+            document.getElementById('selectionPage').classList.add('active');
+            selectedYear = null;
+        }
+
+        let currentSemester = null;
+        const gradePoints = {
+            'S': 10, 'A': 9, 'B': 8, 'C': 7, 'D': 6, 'E': 5, 'F': 0
+        };
+        let selectedGrades = {};
+
+        function showCalculatorPage(semNumber) {
+            currentSemester = semNumber;
+            const calculatorPage = document.getElementById('calculatorPage');
+            const calculatorTitle = document.getElementById('calculatorSemesterTitle');
+            const subjectsContainer = document.getElementById('subjectsContainer');
+            
+            calculatorTitle.textContent = `Semester ${semNumber}`;
+            subjectsContainer.innerHTML = '';
+            selectedGrades = {};
+            
+            const subjects = semesterSubjects[semNumber];
+            
+            subjects.forEach((subject, index) => {
+                const card = document.createElement('div');
+                card.className = 'subject-card';
+                card.innerHTML = `
+                    <div class="subject-header">
+                        <div class="subject-info">
+                            <div class="subject-code">${subject.code}</div>
+                            <div class="subject-name">${subject.name}</div>
+                        </div>
+                        <div class="subject-credits">${subject.credits} Credits</div>
+                    </div>
+                    <div class="grade-selector" id="grades-${index}">
+                        ${['S', 'A', 'B', 'C', 'D', 'E', 'F'].map(grade => 
+                            `<button class="grade-btn" onclick="selectGrade(${index}, '${grade}', ${subject.credits})">${grade}</button>`
+                        ).join('')}
+                    </div>
+                `;
+                subjectsContainer.appendChild(card);
+            });
+            
+            calculatorPage.classList.add('active');
+        }
+
+        function selectGrade(subjectIndex, grade, credits) {
+            // Remove previous selection
+            const gradeButtons = document.querySelectorAll(`#grades-${subjectIndex} .grade-btn`);
+            gradeButtons.forEach(btn => btn.classList.remove('selected'));
+            
+            // Add new selection
+            event.target.classList.add('selected');
+            
+            // Store the grade
+            selectedGrades[subjectIndex] = {
+                grade: grade,
+                credits: credits
+            };
+        }
+
+        function calculateCGPA() {
+            let totalCredits = 0;
+            let totalPoints = 0;
+            
+            Object.values(selectedGrades).forEach(item => {
+                totalCredits += item.credits;
+                totalPoints += gradePoints[item.grade] * item.credits;
+            });
+            
+            const cgpa = totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : 0;
+            
+            document.getElementById('totalCredits').textContent = totalCredits.toFixed(1);
+            document.getElementById('cgpaDisplay').textContent = cgpa;
+        }
+
+        function goBackToSemesterSelection() {
+            document.getElementById('calculatorPage').classList.remove('active');
+            document.getElementById('semesterPage').classList.add('active');
+            currentSemester = null;
+        }
+    </script>
+</body>
+</html>
